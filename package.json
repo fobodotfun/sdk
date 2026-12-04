@@ -1,0 +1,72 @@
+{
+    "name": "@fobo/sdk",
+    "version": "1.0.0",
+    "description": "The fobo.fun partner API for your server: launch coins for your users and read any coin's price, floor, holders, trades and warnings",
+    "license": "MIT",
+    "author": "The fobo.fun team (https://fobo.fun)",
+    "homepage": "https://docs.fobo.fun/api-sdk",
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/fobodotfun/sdk.git"
+    },
+    "bugs": {
+        "url": "https://x.com/fobodev"
+    },
+    "keywords": [
+        "fobo",
+        "fobo.fun",
+        "launchpad",
+        "token",
+        "floor price",
+        "partner",
+        "api",
+        "sdk",
+        "robinhood chain"
+    ],
+    "type": "module",
+    "sideEffects": false,
+    "engines": {
+        "node": ">=20"
+    },
+    "exports": {
+        ".": "./src/index.ts"
+    },
+    "files": [
+        "dist",
+        "CHANGELOG.md"
+    ],
+    "scripts": {
+        "build": "tsup",
+        "typecheck": "tsc --noEmit",
+        "test": "node --import tsx --test src/*.test.ts",
+        "e2e": "tsx e2e/run.ts",
+        "release:check": "pnpm build && publint && pnpm pack --out .release-check.tgz && attw .release-check.tgz && node -e \"fs.rmSync('.release-check.tgz')\""
+    },
+    "publishConfig": {
+        "access": "public",
+        "main": "./dist/index.cjs",
+        "module": "./dist/index.js",
+        "types": "./dist/index.d.ts",
+        "exports": {
+            ".": {
+                "import": {
+                    "types": "./dist/index.d.ts",
+                    "default": "./dist/index.js"
+                },
+                "require": {
+                    "types": "./dist/index.d.cts",
+                    "default": "./dist/index.cjs"
+                }
+            },
+            "./package.json": "./package.json"
+        }
+    },
+    "devDependencies": {
+        "@arethetypeswrong/cli": "^0.18.5",
+        "@types/node": "^26.6.4",
+        "publint": "^0.3.25",
+        "tsup": "^8.5.0",
+        "tsx": "^4.23.15",
+        "typescript": "^5.9.3"
+    }
+}
