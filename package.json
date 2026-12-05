@@ -1,6 +1,6 @@
 {
     "name": "@fobo/sdk",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "description": "The fobo.fun partner API for your server: launch coins for your users and read any coin's price, floor, holders, trades and warnings",
     "license": "MIT",
     "author": "The fobo.fun team (https://fobo.fun)",

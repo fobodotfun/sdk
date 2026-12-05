@@ -65,6 +65,10 @@ const risk = await fobo.tokens.warnings(address) // risk.rating: 'clear' | 'caut
 const top = await fobo.tokens.holders(address, { limit: 100 })
 const recent = await fobo.tokens.trades(address, { limit: 100 })
 
+// candles with the floor in each (f), oldest first: USD at today's rate by default
+const { candles, floor } = await fobo.tokens.candles(address, { tf: '1h', limit: 168 })
+await fobo.tokens.candles(address, { unit: 'quote', measure: 'mcap' }) // in the pair, as market cap
+
 // every trade of a coin, newest first
 for await (const trade of fobo.tokens.iterateTrades(address)) {
     console.log(trade.side, trade.usd)

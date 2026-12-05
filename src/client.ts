@@ -3,6 +3,7 @@ import { readSettings, request, type FoboOptions, type Query, type RequestOption
 import {
     PAGE_LIMIT_MAX,
     TOKENS_SKIP_MAX,
+    type CandlesParams,
     type Earnings,
     type HoldersParams,
     type LockInput,
@@ -14,6 +15,7 @@ import {
     type ThesisPage,
     type TickerCheck,
     type Token,
+    type TokenCandles,
     type TokenFloor,
     type TokenHolders,
     type TokenLinks,
@@ -200,6 +202,16 @@ class Tokens extends Resource {
     /** A coin's floor and price. @throws FoboApiError 404 when it isn't a FOBO coin */
     floor(address: string, call?: CallOptions): Promise<TokenFloor> {
         return this.read(`/tokens/${segment(address)}/floor`, undefined, call)
+    }
+
+    /**
+     * A coin's candles, oldest first, with its floor in each and its floor now: in USD at today's rate by default, or
+     * at each candle's own (`unit: 'usd_historical'`), or in the pair (`unit: 'quote'`); per token, or as market cap
+     * (`measure: 'mcap'`). A heavy read. @throws FoboApiError 404 when it isn't a FOBO coin
+     */
+    candles(address: string, params: CandlesParams = {}, call?: CallOptions): Promise<TokenCandles> {
+        const { tf, from, to, limit, unit, measure } = params
+        return this.read(`/tokens/${segment(address)}/candles`, { tf, from, to, limit, unit, measure }, call)
     }
 
     /** A coin's risk warnings, strongest first. A heavy read. @throws FoboApiError 404 when it isn't a FOBO coin */

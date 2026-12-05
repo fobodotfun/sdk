@@ -164,6 +164,76 @@ export interface TokenFloor {
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
+// GET /tokens/{address}/candles
+
+/** A candle's length: one minute to one day. */
+export const CANDLE_TIMEFRAMES = ['1m', '5m', '15m', '1h', '4h', '1d'] as const
+export type CandleTimeframe = (typeof CANDLE_TIMEFRAMES)[number]
+
+/**
+ * What a candle's prices and floor are in. `usd`: USD at the pair's USD price now, one rate for the whole series (the
+ * floor line never dips). `usd_historical`: USD at the pair's USD price at each candle's time (the floor's USD value
+ * dips when the pair's does). `quote`: the pair itself (ETH, $FOBO, USDG…), where the floor never goes down.
+ */
+export const CANDLE_UNITS = ['usd', 'usd_historical', 'quote'] as const
+export type CandleUnit = (typeof CANDLE_UNITS)[number]
+
+/** What a candle measures: the price of one token, or the market cap (the price × the 1B minted). */
+export const CANDLE_MEASURES = ['price', 'mcap'] as const
+export type CandleMeasure = (typeof CANDLE_MEASURES)[number]
+
+/** The most candles one request answers, and the default. */
+export const CANDLES_LIMIT_MAX = 1000
+export const CANDLES_LIMIT_DEFAULT = 500
+
+/** What a candles request may ask. */
+export interface CandlesParams {
+    /** Default '15m'. */
+    tf?: CandleTimeframe
+    /** Unix seconds: the first candle's time at the earliest. Default: `limit` candles before `to`. */
+    from?: number
+    /** Unix seconds: the last candle's time at the latest. Default: now. */
+    to?: number
+    /** 1 to CANDLES_LIMIT_MAX; default CANDLES_LIMIT_DEFAULT. The latest ones in the window. */
+    limit?: number
+    /** Default 'usd'. */
+    unit?: CandleUnit
+    /** Default 'price'. */
+    measure?: CandleMeasure
+}
+
+/** One candle, in the answer's unit and measure. Null where a USD value isn't known. */
+export interface TokenCandle {
+    /** Unix seconds: the candle's start. */
+    t: number
+    o: string | null
+    h: string | null
+    l: string | null
+    c: string | null
+    /** Volume, tax included: in the pair for unit 'quote', else USD at each candle's own time (never revalued). */
+    v: string | null
+    /** Trades in the candle. */
+    n: number
+    /** The floor at the candle's close (the latest candle: the floor now). Null when unknown. */
+    f: string | null
+}
+
+/** A coin's candles, oldest first, with its floor now in the same unit and measure. */
+export interface TokenCandles {
+    address: string
+    ticker: string
+    pair: { symbol: string, address: string }
+    tf: CandleTimeframe
+    unit: CandleUnit
+    measure: CandleMeasure
+    /** USD per unit of the pair the candles are valued at, for unit 'usd'; null for the others or when unknown. */
+    quoteUsd: string | null
+    /** The floor now (as GET /tokens/{address}/floor answers it), in the same unit and measure; null when unknown. */
+    floor: string | null
+    candles: TokenCandle[]
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
 // GET /tokens/{address}/warnings
 
 /** One of a coin's warnings. */

@@ -108,6 +108,16 @@ describe('the reads', () => {
         ])
     })
 
+    it('reads a token\'s candles with only the parameters given', async () => {
+        const { fobo, calls } = client([{ body: {} }])
+        await fobo.tokens.candles(TOKEN)
+        await fobo.tokens.candles(TOKEN, { tf: '1h', from: 1764000000, to: 1764086400, limit: 24, unit: 'usd_historical', measure: 'mcap' })
+        assert.deepEqual(calls.map((c) => `${c.url.pathname}${c.url.search}`), [
+            `/api/v1/tokens/${TOKEN}/candles`,
+            `/api/v1/tokens/${TOKEN}/candles?tf=1h&from=1764000000&to=1764086400&limit=24&unit=usd_historical&measure=mcap`,
+        ])
+    })
+
     it('checks a ticker, for a creator when one is named', async () => {
         const { fobo, calls } = client([{ body: { ticker: 'CAT', isAvailable: true, reason: null, freeAt: null } }])
         assert.equal((await fobo.tickers.check('$CAT', { creator: TOKEN })).isAvailable, true)
